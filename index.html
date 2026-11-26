@@ -17,14 +17,14 @@
 @media(max-width:850px){.extra-resource-top{grid-template-columns:1fr}.extra-resource-remove{justify-self:start}}
 .client-details{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:0 0 22px 40px;max-width:760px}.client-detail-field label{display:block;margin:0 0 6px;font-weight:700;color:#17365d}.client-detail-field label span{font-weight:400;color:#64748b}.client-detail-field input{width:100%;padding:11px 13px;border:1px solid #b8c7d9;border-radius:8px;font:inherit}@media(max-width:760px){.client-details{grid-template-columns:1fr;margin-left:0}}</style>
 </head><body>
-<header><div class="wrap"><div class="brand">Team test • V1.5.21 • Sector directories</div><div class="title">Business Support Navigator</div><p class="sub">Find Business Lincolnshire and external support by client need, select the most relevant options, and combine them into one client email.</p></div></header>
+<header><div class="wrap"><div class="brand"></div><div class="title">Business Support Navigator</div><p class="sub">Find Business Lincolnshire and external support by client need, select the most relevant options, and combine them into one client email.</p></div></header>
 <div class="toolbar"><div class="wrap">
 <div class="client-details"><div class="client-detail-field"><label for="contactFirstName">Contact First Name <span>(optional)</span></label><input id="contactFirstName" type="text" placeholder="e.g. Sarah"></div><div class="client-detail-field"><label for="businessName">Business Name <span>(optional)</span></label><input id="businessName" type="text" placeholder="e.g. Sarahs Cakes"></div></div><div class="filtergroup step"><div class="stepnum">1</div><div class="stepbody"><div class="steptitle">Choose business sector</div><div id="sectors" class="filters"></div></div></div>
 <div class="filtergroup step"><div class="stepnum">2</div><div class="stepbody"><div class="steptitle">What does the business need help with? <span class="multihelp">Type one or more needs — results update as you type</span></div><div class="searchrow"><input id="q" class="search" placeholder="e.g. AI leadership, cash flow profitability, export innovation"><button id="browseBtn" class="btn outline" onclick="browseAll()">Browse all support</button><button class="btn light" onclick="resetAll()">Reset</button></div><div id="searchSummary" class="needrow"></div></div></div>
 <div class="emailpanel"><div style="flex:1"><strong>Client email</strong> <span id="emailSummary">Tick a support resource below and it will be added to the email immediately.</span><div id="emailPreview" class="emailpreview"></div></div><button class="btn primary" onclick="openEmail()">View / edit email <span id="selCount"></span></button></div>
 </div></div>
 <main class="main wrap"><div id="interpretation" style="display:none;background:#eef5f9;border:1px solid #b9d8ea;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px;line-height:1.5"></div><div id="eventsPanel" class="eventpanel"><div style="width:100%"><div class="sourcebadge">Additional Business Lincolnshire Support</div></div><div style="flex:1;min-width:340px"><h3>Current Events &amp; Workshops</h3><p>Check current Business Lincolnshire workshops, webinars, networking events and specialist sessions that may be relevant to this business.</p><div class="eventactions" style="margin-top:10px"><a class="btn primary" href="https://www.businesslincolnshire.com/events/" target="_blank" rel="noopener">View current events ↗</a></div></div><div style="flex:1;min-width:340px"><h3>Resources &amp; Guidance</h3><p>Explore Business Lincolnshire videos, fact sheets, reports, guides, podcasts and webinars covering a wide range of business topics.</p><div class="eventactions" style="margin-top:10px"><a class="btn primary" href="https://www.businesslincolnshire.com/resources" target="_blank" rel="noopener">Browse resources ↗</a></div></div></div><div class="status"><span id="resultCount"></span><span>Prototype data — verify programme details before sending</span></div><div id="grid" class="grid"></div></main>
-<footer><div class="wrap">V1.5.21 team test — Sector first, live need-led search across all support types, adviser selection, and automatic client-email population. Information is based on Business Lincolnshire pages reviewed 1 November 2026. The final version should include a simple resource-maintenance process and review dates.</div></footer>
+<footer><div class="wrap">Sector first, live need-led search across all support types, adviser selection, and automatic client-email population. Information is based on Business Lincolnshire pages reviewed 1 November 2026. The final version should include a simple resource-maintenance process and review dates.</div></footer>
 <div id="drawer" class="drawer"><button class="close" onclick="closeEmail()">✕</button><div class="add-resource-panel" id="additionalResourcesPanel"><h3>Additional resources</h3><p>Add a useful website, guide, report or document that is not already included in the Navigator.</p><div id="additionalResourcesList"></div><button type="button" class="secondary" id="addAnotherResourceBtn">+ Add another resource</button><div id="attachmentReminder"></div></div>
 <h2>Client email builder</h2><p>Select support cards, then copy the combined wording into Outlook.</p><div class="notice">This prototype deliberately keeps the wording concise. Adviser judgement should still be used for eligibility, availability and time-sensitive funding information.</div><div id="emailText" contenteditable="true" style="width:100%;min-height:430px;border:1px solid #c8d6e2;border-radius:10px;padding:14px;background:#fff;white-space:pre-wrap;line-height:1.5;overflow:auto"></div><div class="actions"><button class="btn primary" onclick="copyEmail()">Copy complete email</button><button class="btn light" onclick="closeEmail()">Close</button></div></div>
 <script>
@@ -316,11 +316,54 @@ ${connected}
 }
 function updateEmail(){const txt=buildEmail();const html=buildEmailHtml();const count=selected.size;document.getElementById('selCount').textContent=count?`(${count})`:'';document.getElementById('emailSummary').textContent=count?`${count} chosen support resource${count===1?'':'s'} added to the client email.`:'Tick a support resource below and it will be added to the email immediately.';const prev=document.getElementById('emailPreview');prev.style.display=count?'block':'none';prev.innerHTML=count?html:'';const ed=document.getElementById('emailText');if(ed)ed.innerHTML=html}
 
+// Cross-sector recommendations are conditional: a sector overlap is not an eligibility decision.
+// Only show a related-sector resource when its own description/tags match the stated need.
+const overlapRules={
+ 'Food & Drink':[
+  {related:'Manufacturing & Engineering',needs:['productivity','efficiency','production','manufacturing','manufacture','processing','process','automation','digital','technology','equipment','machinery','waste','lean','capacity','bottleneck','quality','operations','robotics','innovation','workforce','engineering']}
+ ],
+ 'Farming & Rural':[
+  {related:'Manufacturing & Engineering',needs:['food processing','food production','manufacturing','manufacture','packaging','processing plant','production line','value added food']}
+ ],
+ 'Retail / Visitor Economy':[
+  {related:'Manufacturing & Engineering',needs:['manufacturing','manufacture','food production','food processing','production line','factory','workshop production']}
+ ],
+ 'Creative & Cultural':[
+  {related:'Digital & Technology',needs:['software development','software product','app development','digital product','games development','game development','technology business']}
+ ],
+ 'Professional & Business Services':[
+  {related:'Digital & Technology',needs:['software development','software product','app development','digital product','technology business','saas']}
+ ],
+ 'Construction':[
+  {related:'Manufacturing & Engineering',needs:['offsite manufacturing','modular manufacturing','prefabrication','fabrication','manufacturing','factory production']}
+ ]
+};
+function relatedSectorMatch(r,query,score){
+ if(!query||score<=0)return false;
+ return (overlapRules[sector]||[]).some(rule=>
+   r.sector===rule.related && rule.needs.some(term=>hasTerm(query,term))
+ );
+}
 function render(){const query=document.getElementById('q').value.trim();const concepts=searchConcepts(query);const hasIntent=!!query||sector!=='All sectors'||browseMode;updateEmail();const browseBtn=document.getElementById('browseBtn');if(browseBtn)browseBtn.textContent=browseMode?'Hide all support':'Browse all support';
  const interpretation=document.getElementById('interpretation');const eventsPanel=document.getElementById('eventsPanel');if(eventsPanel)eventsPanel.classList.toggle('show',hasIntent&&!browseMode);
  if(hasIntent&&!browseMode){const needs=query?query:'Any need';interpretation.style.display='block';interpretation.innerHTML=`<b>Your search:</b> Sector: <b>${esc(sector)}</b> &nbsp;•&nbsp; Need: <b>${esc(needs)}</b> &nbsp;•&nbsp; <span style="color:#587694">All support types considered automatically</span>`}else interpretation.style.display='none';
  if(!hasIntent){document.getElementById('resultCount').textContent='';document.getElementById('grid').innerHTML=`<div class="welcome"><h2>Find support for this client</h2><p>Choose the <b>business sector</b>, then type what the <b>client needs help with</b>. The Navigator considers Academies, Accelerators, Playbooks, Tools and other support automatically.</p><button class="btn outline" onclick="browseAll()">Browse all support</button></div>`;return}
- let rows=resources.map(r=>{const scores=concepts.map(c=>conceptScore(r,c));const sectorAnchor=sector!=='All sectors'&&r.sector===sector;return {r,s:scores.length?Math.max(...scores):1,matched:scores.filter(x=>x>0).length,sectorAnchor}}).filter(x=>(sector==='All sectors'||x.r.sector==='All sectors'||x.r.sector===sector)&&(concepts.length===0||x.matched>0||x.sectorAnchor)).sort((a,b)=>(b.sectorAnchor?1:0)-(a.sectorAnchor?1:0)||((b.r.priority&&b.matched>0)?1:0)-((a.r.priority&&a.matched>0)?1:0)||b.matched-a.matched||b.s-a.s).map(x=>x.r);
+ let rows=resources.map(r=>{
+  const scores=concepts.map(c=>conceptScore(r,c));
+  const matched=scores.filter(x=>x>0).length;
+  const score=scores.length?Math.max(...scores):1;
+  const sectorAnchor=sector!=='All sectors'&&r.sector===sector;
+  const related=relatedSectorMatch(r,query,score);
+  return {r,s:score,matched,sectorAnchor,related};
+ }).filter(x=>{
+  const eligibleSector=sector==='All sectors'||x.r.sector==='All sectors'||x.sectorAnchor||x.related;
+  // When a need is entered, relevance is essential even for the chosen sector.
+  return eligibleSector&&(concepts.length===0||x.matched>0);
+ }).sort((a,b)=>
+  ((b.r.priority&&b.matched>0)?1:0)-((a.r.priority&&a.matched>0)?1:0)||
+  b.matched-a.matched||b.s-a.s||
+  (b.sectorAnchor?1:0)-(a.sectorAnchor?1:0)
+ ).map(x=>x.r);
  document.getElementById('resultCount').textContent=`${rows.length} support resource${rows.length===1?'':'s'} found`;
  document.getElementById('grid').innerHTML=rows.length?rows.map(r=>`<article class="card"><div class="top"><div><h2>${esc(r.n)}</h2>${r.source==='External'?'<div class="sourcebadge">External support</div>':''}<div class="provider">${esc(r.provider||'Business Lincolnshire')} • ${esc(r.type)} • ${esc(r.sector)}</div></div><input class="select" type="checkbox" aria-label="Select ${esc(r.n)}" ${selected.has(r.n)?'checked':''} onchange="toggle('${r.n.replaceAll("'","\\'")}',this.checked)"></div><div class="tagrow">${r.tags.slice(0,5).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div><p class="best"><b>Best for:</b> ${esc(r.best)}</p><p class="offer">${esc(r.offer)}</p>${r.eligibility?`<div class="detail"><b>Eligibility:</b> ${esc(r.eligibility)}</div>`:''}${r.funding?`<div class="detail"><b>Funding / cost:</b> ${esc(r.funding)}</div>`:''}<div class="meta">Last checked: ${r.checked}</div><div class="actions"><a class="btn outline" href="${r.url}" target="_blank" rel="noopener">Official programme ↗</a></div></article>`).join(''):`<div class="empty"><b>No matching support found.</b><br><br>Try broader wording. Sector-neutral resources remain included automatically.</div>`}
 
